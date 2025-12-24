@@ -1,0 +1,49 @@
+Script 5 format.sh
+
+#!/bin/bash
+
+source config.txt
+
+first_line="La scène est à Paris, dans la maison d'Harpagon."
+last_line="Notes \[from 1890 edition\]"
+
+echo "Nettoyage: Enlever mention legale et introduction"
+echo "Nettoyage: Enlever lignes blancs et tabulations"
+echo "Nettoyage: MAJUSCULE en minuscule"
+sed "1,/^$first_line/d; 
+     /^$last_line/,\$d; 
+     s/--\+//g; 
+     /^[[:space:]]*$/d; 
+     s/^[[:space:]]\+//;
+     s/([^)]*)//g;
+     s/È/è/g; s/\(.*\)/\L\1/;
+     /^scène/d" "$BRUT" | tr '[:upper:]' '[:lower:]'> "$DATA/clean.txt"
+     
+1) À partir de la source config.txt, on utilise les valeurs de BRUT "$DATA/pg6318.txt", DATA "$LOC/Data". 
+Avec ce script, on veut nettoyer un texte brut $BRUT et ne garder que le contenu utile qu'on va extraire, en supprimant les parties non désirées:
+
+2) first_line="La scène est à Paris, dans la maison d'Harpagon."
+last_line="Notes \[from 1890 edition\]", ces commandes sont les délimitations du bloc de texte à conserver.
+
+3) Le nettoyage dans la séquence sed :
+
+-> On supprime avant et la première ligne utile inclue avec 1,/^$first_line/d ; l'option "d" supprime toutes les lignes comprise dans l'intervalle y compris celle correspondante.
+
+-> avec /^$last_line/,\$d on supprime tout à partir des notes jusqu’à la fin.
+
+-> avec s/--\+//g on supprime les tirets multiples (--, ---, etc.).
+
+-> avec /^[[:space:]]*$/d on supprime les lignes vides ou avec seulement espaces.
+
+-> avec s/^[[:space:]]\+// on supprime les espaces/tabulations en début de ligne.
+
+-> avec s/([^)]*)//g on supprime tout texte entre parenthèses (ex. réf. scéniques).
+
+-> avec s/È/è/g on remplace "È" par "è".
+
+-> avec s/\(.*\)/\L\1/ on convertit tout en minuscules.
+
+-> avec /^scène/d on supprime les lignes commençant par "scène".
+Redirection du résultat dans clean.txt.
+
+RÉSULTAT: le fichier clean.txt est sans en-tête, notes, parenthèses ou tirets ; sans lignes vides ou superflues ; le tout est en minuscule avec pour objectif l'analyse textuelle.

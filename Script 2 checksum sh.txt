@@ -1,0 +1,98 @@
+SCRIPT 2 CHECKSUM.SH:
+
+#!/bin/bash
+
+source config.txt
+
+# Objectif du fichier: comparer les fichiers traités avec le fichier d'origine
+# On souhaite savoir s'ils étaient bien traités en regardant s'il y a moins de tokens SINON raise ERREUR
+
+count_clean=$(wc -w < "$INPUT")
+count_brut=$(wc -w < "$BRUT")
+count_acte=$(cat "$ACTE"/*.txt | wc -w)
+count_pers=$(cat "$PERS"/*.txt | wc -w)
+
+if [ "$count_clean" -gt "$count_brut" ]; then
+  echo "Bizarre! CLEAN larger than BRUT $count_clean vs $count_brut"
+  exit 1
+else
+  echo "CLEAN conforme!"
+fi
+
+if [ "$count_acte" -gt "$count_clean" ]; then
+  echo "Bizarre! ACTE larger than CLEAN: $count_acte vs $count_clean"
+  exit 1
+else
+  echo "ACTE conforme!"
+fi 
+
+if [ "$count_pers" -gt "$count_clean" ]; then
+  echo "Bizarre! PERS larger than CLEAN: $count_pers vs $count_clean"
+  exit 1
+else
+  echo "PERS conforme!"
+fi
+
+
+1. ON COMPTE LES MOTS:
+
+a) Il vérifie l'intégrité du traitement des données par le comptage des mots entre les fichiers suivants :
+
+b) #!/bin/bash montre qu'on lance le script avec un shell bash.
+
+Le fichier de source est encore config.txt, il lit les quatre variables suivantes qu'on trouve à l'intérieur: INPUT "$DATA/clean.txt" est le fichier brut d'origine, BRUT "$DATA/pg6318.txt" est le format nettoyé du texte, ACTE "$OUT/ACTE" contient tous les actes de l'Avare qui ont été traités, et PERSO contient les personnages qui ont été extraits.
+
+c) Avec count_clean=$(wc -w < "$INPUT")   on effectue un comptage des mots dans le fichier qui correspond à la variable INPUT.
+
+-> wc -w pour afficher seulement le nombre de mots séparés par des espaces etc...
+-> < "$INPUT" pour rediriger le contenu du fichier correspondant vers wc mais n'affiche pas le nom du fichier dans la sortie.
+-> count_clean en résultat c'est le nombre de mots contenus dans le fichier, grâce au groupe de capture obtenu par $(...).
+
+C'est le même processus avec count_brut=$(wc -w < "$BRUT"); 
+
+d) count_acte=$(cat "$ACTE"/*.txt | wc -w) donne un comptage total du nombre de mots dans tous les fichiers .txt du répertoire dans ACTE.
+
+-> "$ACTE"/*.txt : sélectionne tous les fichiers .txt
+-> cat : parc ours les fichiers .txt, les concatène puis envoie le flux de données à la commande suivant annoncée par le pipe |, wc -w.
+
+C'est le même processus pour count_pers=$(cat "$PERS"/*.txt | wc -w, mais donne le nombre de mots du fichier personnage cette fois.
+
+2. ON EFFECTUE LES VÉRIFICATIONS DE COHÉRENCE PAR BOUCLES :
+
+a) 
+if [ "$count_clean" -gt "$count_brut" ]; then
+  echo "Bizarre! CLEAN larger than BRUT $count_clean vs $count_brut"
+  exit 1
+else
+  echo "CLEAN conforme!"
+fi
+
+-> C'est une vérification pour voir si le nombre de mots du fichier nettoyé $count-clean est supérieur à celui du fichier brut $count_brut. C'est censé créer un avertissement en cas d'anomalie puisque l'augmentation du nombre de mots après nettoyage n'est normalement pas possible.
+
+-> la commande -gt (greater than) compare ces deux entiers.
+-> si la condition est vraie, le message d'alerte "Bizarre! CLEAN larger than BRUT $count_clean vs $count_brut".
+-> exit 1 arrête le script avec un code d'erreur.
+
+b)
+if [ "$count_acte" -gt "$count_clean" ]; then
+  echo "Bizarre! ACTE larger than CLEAN..."
+  exit 1
+fi
+
+C'est le même système, le total des actes ne doit pas être supérieur à CLEAN.
+
+c) 
+if [ "$count_pers" -gt "$count_clean" ]; then
+  echo "Bizarre! PERS larger than CLEAN..."
+  exit 1
+fi   
+
+C'est le même fonctionnement, le total des personnages ne doit pas dépasser celui de CLEAN.
+
+d) mais si toutes les conditions d'origines sont respectées et qu'il n'y a pas d'anomalies dans le comptage de toutes ces données, le script affiche sur la sortie: 
+
+CLEAN conforme!
+ACTE conforme!
+PERS conforme!   
+
+RÉSULTAT: ce script a été fait parce qu'on ne veut pas que le traitement aie ajouté des mots par erreur et que les contenus extraits ACTE et PERS, sont cohérents avec la source.

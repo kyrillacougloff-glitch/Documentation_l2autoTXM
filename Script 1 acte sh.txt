@@ -1,0 +1,61 @@
+SCRIPT 1 ACTE.SH:
+
+#!/bin/bash
+
+# Assignation des variables
+source config.txt
+
+# Creer la dossier s'il elle n'existe pas encore
+mkdir -p "$ACTE"
+
+# Parcourir le fichier liste d'actes
+
+# Utilisation de IFS. On precise que la limite de lecture sont des lignes du fichier txt
+while IFS= read -r line; do
+
+    # Anonncer la ligne de lecture. Nettoyage des noms (supprimer les espaces blanc en trop)
+    name=$(echo "$line" | sed 's/acte //; s/\.//; s/\r//')
+    echo "Processing $name..."
+
+    # Selectionner la ligne de lecture actuel jusqu'au prochain apparition de mot "acte" -> sed
+    # Ne pas selectionner la ligne commencer par acte -> grep
+    # Ne pas selectionner la ligne commencer par un "-" -> grep
+    # Imprimer mots par mots dans le fichier du acte correspondant
+    sed -n "/^$line/,/^acte/p" "$INPUT" | grep -v "^acte " | grep -v "^- "  | tr ' ' "\n" > "$ACTE"/"${name}".txt
+   
+done < "$LIST" #input
+
+
+1) Il traite un fichier texte où il y a les 5 actes numérotés, puis fait l'extraction de chaque acte indépendamment et crée un fichier pour chacun dans lequel le contenu s'affiche avec un mot par ligne.
+
+2) #!/bin/bash montre qu'on lance le script avec un shell bash. 
+
+Ce script lit d'abord le fichier config.txt dans lequel il utilise 3 variables : ACTE "$OUT/ACTE" est le dossier de sortie, INPUT "$DATA/clean.txt" est le fichier source avec les données brutes, LIST "$DATA/list_acte.txt" contient une liste des actes.
+
+3) Avec mkdir -p "$ACTE" on crée ce dossier de sortie s'il n'existe pas déjà. 
+
+-> L'option -p " crée les répertoires parents nécessaires ".
+
+4) while IFS= read -r line; do lit chaque ligne du fichier LIST mais ne comprend pas les espaces/tabulations (IFS=) et sans traiter les anti slash (-r).
+
+5) name=$(echo "$line" | sed 's/acte //; s/\.//; s/\r//') est utilisé pour extraire et nettoyer une chaîne de caractères, la base de départ est la variable line. 
+
+-> D'abord, avec s/acte //, on supprime la chaîne "acte", 
+-> avec s/\.// on supprime les points 
+-> avec s/\r// on élimine les caractères de retour chariot.
+
+6) echo "Processing $name..."   est le message de progression qui s'affiche.
+
+7) sed -n "/^$line/,/^acte/p" "$INPUT" | grep -v "^acte " | grep -v "^- "  | tr ' ' "\n" > "$ACTE"/"${name}".txt => décomposition :
+
+-> sed -n "/^$line/,/^acte/p" "$INPUT" extrait dans le fichier INPUT :
+-> avec -n, on supprime l'affichage automatique des lignes, 
+-> avec /^$line/ le script cherche à partir de la première ligne qui commence par la valeur de la variable. 
+-> Avec /^acte/, la fin du bloc de texte extrait doit s'arrêter à la première ligne qui commence par "acte"; 
+-> le p est pour imprimer UNIQUEMENT les lignes comprises dans cet intervalle. 
+
+-> la commande grep -v est une recherche inversée, elle affcihe uniquement les lignes ne contenant le caractère spécifié. Donc | grep -v "^acte " | grep -v "^- " va d'abord supprimer les lignes qui commencent par "acte" puis celles commençant par un tiret comme les notes.
+-> | tr ' ' "\n" : chaque espace est remplacé par un saut de ligne donc à l'affichage on aura un mot par ligne.
+
+8) avec > "$ACTE/${name}".txt  le résultat est sauvegardé dans ce cas dans le fichier list_acte.txt
+Enfin done < "$LIST"   signifie la fin de la boucle en précisant que l'entrée vient du fichier $LIST.

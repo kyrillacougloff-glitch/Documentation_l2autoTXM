@@ -1,0 +1,41 @@
+DOCUMENTATION PROJET DE FIN D'ANNÉE CHAÎNE AUTOMATISÉE DE TRAITEMENT DE TEXTE
+
+Nghia Tran à l'Automatisation, Cyrielle Maximoff à la Documentation
+
+
+Le texte de départ sur lequel nous avons travaillé est l'Avare de Molière. Il s'agit d'une pièce de théâtre du répertoire classique français. Il a été d'abord téléchargé au format UTF-8 à partir de la base de ressources littéraires en ligne Projet Gutenberg, puis déposé dans le sous-dossier Data du dossier principal Projet de notre espace personnel. Notre objectif est récupérer les différentes parties de la pièce de théâtre, trier et épurer le texte sans les licences et notes, extraire les différents actes, isoler les personnages, puis chacun de leurs temps de discours propre.
+
+1) La première étape a été de déposer dans le dossier Data d'abord les différents personnages de la pièce et de les isoler dans un fichier list_perso.txt : tous les personnages y sont listés en minuscules. Le fichier list_acte.txt est la liste des cinq actes. Dans le fichier pg6318.txt on trouve le texte d'origine sans modifications; dans le fichier clean.txt on trouve le texte de la pièce de théâtre sans la licence et les notes annexes. 
+
+2) En second temps, dans le dossier Output, on retrouve les résultats des différents traitements des différentes parties du corpus, pour les 5 actes ce sera dans le sous-dossier ACTE, dans le sous dossier PERSO pour chaque personnage. Pour chaque acte, le texte extrait est affiché sans les en-têtes et sans les noms des personnages, chaque mot se situe sur une ligne. Pour chaque personnage, seulement ses interventions sont extraites et traitées comme pour les actes.
+
+3) Troisièmement, dans le sous-dossier Scripts se trouvent tous les prompts qui ont permis à l'automatisation totale du sujet : 
+
+-> config.txt est le fichier où sont sauvegardées toues les varables et leurs valeurs respectives.
+
+LOC="/home/$USER/Projet"
+
+TEXTE="https://www.gutenberg.org/cache/epub/6318/pg6318.txt"
+
+OUT="$LOC/Output"
+
+ACTE="$OUT/ACTE"
+PERS="$OUT/PERSO"
+
+DATA="$LOC/Data"
+
+BRUT="$DATA/pg6318.txt"
+INPUT="$DATA/clean.txt"
+
+LIST="$DATA/list_acte.txt"
+LISTP="$DATA/list_perso.txt"
+
+-> acte.sh lance et conserve la recherche des 5 actes.
+-> checksum.sh vérifie que le contenu des sous dossier ACTE et PERSO du dossier OUTPUT soient "vrais".
+-> dialogue.sh  lance le traitement des cinq actes dont le résultat est ensuite redirigé dans Data/list_act.txt
+-> extract.sh récupère les perso (lignes commençant par -), formate les noms des persos, récupère la liste des actes.
+-> format.sh indique les différentes étapes de nettoyage du corpus.
+-> restart.sh prépare au nettoyage du texte brut puis au téléchargement dans le but de le traiter ensuite.
+-> all.sh est le script final qui exécute tous les autres à la suite. 
+
+

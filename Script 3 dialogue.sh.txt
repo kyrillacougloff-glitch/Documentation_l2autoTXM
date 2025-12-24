@@ -1,0 +1,55 @@
+SCRIPT 3 DIALOGUE.SH:
+
+#!/bin/bash
+
+# Même fonctionnement que la découpage en acte
+
+source config.txt
+
+mkdir -p "$PERS"
+
+while IFS= read -r name;  do
+    echo "Processing $name..."
+    clean_filename="${name// /_}"
+    sed -n "/^- $name -/,/^- /p" "$INPUT" | grep -v "^- " | grep -v "^acte " | tr -s ' ' '\n' > "$PERS"/"$clean_filename".txt
+    
+done < "$LISTP"
+
+1) Grâce à ce script, chaque réplique ou passage associé à un personnage de la pièce est extrait depuis le fichier INPUT et sauvegardé dans des fichier séparé.
+
+2) Le source est le fichier config.txt, le script utilise les valeurs des variables INPUT "$DATA/clean.txt", PERS "$OUT/PERSO", LISTP "$DATA/list_perso.txt".
+
+3) Avec mkdir -p "$PERS", on crée un dossier de sortie pour les personnages.
+
+-> L'option -p (parents) permet de créer une arborescence complète sans erreur si le dossier existe déjà; elle crée le dossier PERS même si les dossiers parents n'existent pas.
+
+4) while IFS= read -r name; do   : la boucle lit d'abord chaque ligne du fichier "$LISTP".
+
+-> Avec IFS= on empêche la suppression des espaces ou tabulation en début et fin de ligne.
+-> read -r : pour éviter que les anti slash soient considérés comme des caractères d'échappement.
+-> name = la variable.
+
+5) clean_filename="${name// /_}" : on remplace les espaces dans les noms concvernés par des _ pour faire des noms de fichiers valides.
+
+-> Avec "${name// /_}" on utilise une substitution de chaîne en Bash.
+-> Le double // veut dire "remplacer toutes les occurrences" du motif recherché qui est l'espace \s (regex) par le tiret bas.
+Le personnage en cours de traitement est affiché avec la commande echo "Processing $name...".
+
+6) sed -n "/^- $name -/,/^- /p" "$INPUT" est la commande qui extrait un bloc de lignes à partir du fichier "$INPUT".
+
+-> -n est pour l'affichage automatique des lignes.
+-> /^- $name -/ pour chercher la ligne commençant par tiret haut - + espace \s (regex), suivi de la valeur de la variable (nom d'un personnage) elle même suivie par espace + tiret haut.
+-> /^- / pour définir que la fin du bloc est lorsque le script rencontre une autre ligne commençant par tiret haut + espace.
+
+7) | grep -v "^- " | grep -v "^acte "   est fait pour éliminer les lignes de titre des personnages et celles des actes, pour ne garder que les lignes de contenu comme les dialogues en supprimant les en-têtes...
+
+8)| tr -s ' ' '\n' : cette commande remplace les espaces multiples par un seul espace puis chacun par un saut de ligne, cela donne l'affichage d'un mot par ligne.
+
+-> avec tr on remplace des caractères par d'autres.
+-> avec -s (squeez) on remplace toute une séquence de caractères répétés par un seul et ce caractère est l'espace entre guillemets ' '.
+'\n' est pour le remplacement de chaque espace par le saut de ligne.
+
+9) Avec > "$PERS/$clean_filename.txt", conserve le résultat dans le fichier au nom du personnage.
+Avec done < "$LISTP" on termine la boucle et le fichier d'entrée est redirigé vers son entrée.
+
+RÉSULTAT:le but de ce script est de créer un fichier pour chaque personnage de l'Avare, à l'intérieur il y aura tous les mots de toutes ses tirades, un par ligne pour analyse de texte.

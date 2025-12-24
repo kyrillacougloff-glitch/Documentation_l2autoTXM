@@ -1,0 +1,40 @@
+Script 4 extract.sh
+
+#!/bin/bash
+
+source config.txt
+
+output="$(mktemp)"
+
+echo "Recupere les perso (lignes commence par -)"
+grep -E "^- [A-Za-z]*" "$INPUT"  > "$output"
+
+echo "Formatage les noms des persos"
+grep -oE "[A-Za-z]+( )?[A-Za-z]+" "$output" | sort | uniq > "$DATA"/list_perso.txt
+
+echo "Recupere: la liste des actes"
+grep -E "^acte*" "$INPUT" > "$DATA"/list_acte.txt
+
+1) Pour gérer les deux fichiers list_perso.txt soit la liste unique des personnage, et list_acte.txt, soit la liste des actes ; c'est pour préparer les données avant leur traitement.
+
+2) utilise output="$(mktemp)" pour faire un fichier temporaire et y stocker les résultats intermédiaires.
+
+3) echo "Recupere les perso (lignes commence par -)"
+grep -E "^- [A-Za-z]*" "$INPUT" > "$output", cette commande affiche le message "...", puis sort toutes les lignes du fichier $INPUT commençant par tiret haut + espace, suivi par un mot avec majuscules et minuscules, le tout est sauvegardé dans $output comme l'indique le chevron > .
+
+-> grep -E indique qu'il y a une expression régulière étendue qui va suivre.
+
+4) echo "Formatage les noms des persos"
+grep -oE "[A-Za-z]+( )?[A-Za-z]+" "$output" | sort | uniq > "$DATA"/list_perso.txt, on veut un fichier qui ne contienne qu'une liste triée et unique des noms de personnages.
+
+-> le message d'information "..." s'affiche d'abord.
+-> grep -oE pour indiquer la présence d'une regex étendue et n'en affiche que les parties correspondantes avec -o.
+-> "[A-Za-z]+( )?[A-Za-z]+" pour chercher des mots en deux parties; ( ]? indique un espace optionnel qui serait éventuellement présent.
+-> sort pour un tri alphabétique du résultat.
+-> uniq pour éliminer les doublons.
+La conclusion > "$DATA"/list_perso.txt est le fichier où est sauvegardée la liste nettoyée.
+
+5) echo "Recupere: la liste des actes"
+grep -E "^acte*" "$INPUT" > "$DATA"/list_acte.txt : cette commande affiche le message "...", puis sort toutes les lignes du fichier $INPUT commençant par "acte" pour les stocker dans un fichier list-acte.txt. Le but est d'extraire les lignes marquant le début des actes de la pièce.
+
+-> "acte" est suivi de 0 ou plusieurs "e" à cause de * qui lui est appliqué (acte*).

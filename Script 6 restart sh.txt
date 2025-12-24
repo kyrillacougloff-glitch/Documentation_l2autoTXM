@@ -1,0 +1,24 @@
+Script 6 restart.sh
+
+#!/bin/bash
+
+source config.txt
+
+echo "Nettoyage des fichier"
+
+rm -rf "${OUT}"/*
+rm -rf "${DATA}"/*
+
+wget -P "$DATA" "$TEXTE"
+
+1) À partir de la source config.txt, on se base sur les valeurs de OUT "$LOC/Output", DATA "$LOC/Data", TEXTE "https://www.gutenberg.org/cache/epub/6318/pg6318.txt". Avec ce script on veut préparer le nettoyage, le téléchargement du texte source, dans le but de le traiter ensuite.
+
+2) Après l'affichage du message "..." par echo "Nettoyage des fichier", rm -rf "${OUT}"/* et rm -rf "${DATA}"/*  : pour supprimer le contenu des dossiers OUT et DATA sans les supprimer eux-mêmes, c'est pour les nettoyer avant d'y inscrire un autre contenu.
+
+-> * pour cibler uniquement le contenus de OUT et DATA.
+-> rm -rf pour supprimer de façon récursive (-r) et sans confirmation (-f).
+
+3) wget -P "$DATA" "$TEXTE" pour télécharger l'url qui est de fait la valeur assignée à $TEXTE.
+
+-> -P $DATA est pour préciser le répertoire final.
+On veut par là récupérer les données externes automatiquement.

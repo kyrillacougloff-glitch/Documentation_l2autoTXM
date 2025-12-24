@@ -1,0 +1,58 @@
+Script 7 all.sh:
+
+#!/bin/bash
+
+scripts=("format.sh" "extract.sh" "acte.sh" "dialogue.sh" "checksum.sh")
+
+echo "J'excute les scripts..."
+
+for script in "${scripts[@]}"; do
+    if [[ -f "$script" ]]; then
+        echo "------------------------------------------"
+        echo "Exec: $script"
+        
+        # Convertit les fichier bash en executable
+        chmod +x "$script"
+        
+        # Execute les fichier bash
+        ./"$script"
+        
+        # Erreur-management
+        if [[ $? -ne 0 ]]; then
+            echo "Erreur: $script n'a pas ete completer."
+            exit 1
+        fi
+    else
+        echo "Error: $script n'existe pas."
+    fi
+done
+
+echo "------------------------------------------"
+echo "Réussie."
+
+1) Ce script permet de lancer le fonctionnement théorique par étape de tous les autres scripts annexes dans l'ordre assigné.
+
+2) for script in "${scripts[@]}"; do
+    if [[ -f "$script" ]]; then
+        echo "------------------------------------------"
+        echo "Exec: $script"
+Le script générique parcours tous les éléments et vérifie si chacun existe; s'affiche alors les deux messages "...".
+
+-> Avec chmod +x "$script", cela permt au script en court de traitement d'être exécutable.
+-> il est mis en route avec la commande ./"$script"
+
+3)  if [[ $? -ne 0 ]]; then
+            echo "Erreur: $script n'a pas ete completer."
+            exit 1
+        fi
+    else
+        echo "Error: $script n'existe pas."
+    fi
+Cette partie est utile pour la vérification du code de retour de la dernière commande exécutée.
+
+-> $? cette variable a comme valeur le code de la dernière commande exécutée ; 
+-> -ne 0 : 0 s'affiche si le processus est réussi, autrement c'est une valeur non nulle qui s'affiche.
+C'est pour vérifier si une commande a échoué ou non.
+Le bloc "else" est exécuté dans le cas où le script n'existe pas.
+
+RÉSULTAT: Ce script générique permet d'exécuter tous les autres en vérifiant l'existence et en gérant les erreurs éventuelles.
